@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildEpub } from '../scripts/build-epub.js';
 import { inspectEpub } from '../scripts/lib/epub-inspect.js';
-import { sidebarConfig, tempDir, writeTree } from './helpers.js';
+import { SMOKE_METADATA, sidebarConfig, tempDir, writeTree } from './helpers.js';
 
 const BOOK_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const copy = (...parts) => fs.readFileSync(path.join(BOOK_DIR, ...parts));
@@ -25,10 +25,7 @@ test('builds a fixture book into an EPUB that passes epubcheck and the structure
       '```mermaid', 'flowchart LR', '  C --> D', '```', '',
       'Back to [the start](/b/01-first).', '',
     ].join('\n'),
-    'book/metadata.yaml': [
-      'title: Smoke Book', 'subtitle: A Fixture', 'author: Fixture Author', 'publisher: Fixture Press', 'lang: en-US',
-      'rights: Fixture rights', 'edition: First', 'identifier:', '  - scheme: ISBN-13', '    text: "[PLACEHOLDER]"', '',
-    ].join('\n'),
+    'book/metadata.yaml': SMOKE_METADATA,
     'notes/VERSION.md': 'version=0.9.0\n',
   });
   for (const [dir, file] of [['frontmatter', 'title-page.md'], ['frontmatter', 'colophon.template.md'], ['styles', 'epub.css'], ['assets', 'cover-front.png']]) {

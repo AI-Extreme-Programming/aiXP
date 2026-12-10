@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   fillTemplate,
   metadataBlock,
@@ -12,11 +14,22 @@ import {
   versionFromFile,
 } from '../scripts/lib/template.js';
 import { assembleBook } from '../scripts/lib/assemble.js';
-import { BUILD, makeBook, tempDir, writeTree } from './helpers.js';
+import { BUILD, SMOKE_METADATA, makeBook, tempDir, writeTree } from './helpers.js';
+
+const BOOK_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('fillTemplate fills placeholders and reports missing values', () => {
   assert.equal(fillTemplate('v{{ version }} on {{publication-date}}', { version: 'v1', 'publication-date': 'd' }, 't'), 'vv1 on d');
   assert.throws(() => fillTemplate('{{isbn}} {{nope}}', { isbn: '' }, 'colophon.md'), { message: 'colophon.md: no value for placeholder(s) isbn, nope' });
+});
+
+test('the EPUB smoke fixture metadata fills every placeholder in the shipped front matter', (t) => {
+  const metadataFile = path.join(writeTree(tempDir(t), { 'metadata.yaml': SMOKE_METADATA }), 'metadata.yaml');
+  const values = templateValues(readBookMetadata(metadataFile), BUILD);
+  for (const name of ['title-page.md', 'colophon.template.md']) {
+    const text = fs.readFileSync(path.join(BOOK_DIR, 'frontmatter', name), 'utf8');
+    assert.doesNotThrow(() => fillTemplate(text, values, name));
+  }
 });
 
 test('version and date normalisation', () => {

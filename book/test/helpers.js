@@ -25,6 +25,11 @@ export function sidebarConfig(links) {
   return `import { defineConfig } from 'vitepress'\nexport default defineConfig({\n  base: '/site/',\n  themeConfig: {\n    sidebar: [\n${items}\n    ]\n  }\n})\n`;
 }
 
+export const SMOKE_METADATA = [
+  'title: Smoke Book', 'subtitle: A Fixture', 'tagline: A Fixture Tagline', 'author: Fixture Author', 'publisher: Fixture Press', 'lang: en-US',
+  'rights: Fixture rights', 'edition: First', 'identifier:', '  - scheme: ISBN-13', '    text: "[PLACEHOLDER]"', '',
+].join('\n');
+
 export const BOOK_FURNITURE = {
   'book/metadata.yaml': [
     'title: Test Book',
